@@ -2,6 +2,10 @@
 
 What was added, when, and why, newest first. `AGENTS.md` describes the project as it is now; this file is the record of how it got there. Add an entry whenever a change alters how the simulation behaves or what the page shows. Commit ids are in brackets.
 
+## 2026-12-12: Names in Jason's life
+
+The owner may share the site, so Jason's life now uses first names only, and the real people in it who are not named in the film have made-up names. What happened and when is unchanged. The card after the barbecue scene is now just "Ten people came." The old names are still in the repository's history.
+
 ## 2026-11-25: Pause, full screen and keeping the screen on in the film
 
 Asked for by the owner for watching Blue Shoes. Every film (simulated or written from scratch) now has a pause button (or `P`/`K`): the script, the people and all sound stop where they are, a music file pauses with them, and a click or the key carries on. A full-screen button (or `F`) puts the whole page in full screen where the browser allows it; it is hidden where it does not (an iPhone). While a film plays and is not paused, the page asks the browser to keep the screen on (the Screen Wake Lock API), and asks again when the tab comes back into view. Full screen could not be tried in the app's own browser pane, which refuses it.
@@ -32,7 +36,7 @@ The question this was built to answer is still open: whether a film about people
 ## 2026-11-16: Blue Shoes, Jason's life written by hand
 
 - The owner did not want a renamed simulation: the life after the film should be written by hand, and told from Jason, since it is for him. `npm run recast` and its life are gone.
-- `src/web/scenes/blue-shoes/life.json` is Jason's life: 22 people (his parents, his brothers James and Jeffrey, Eric, Momo, Calvin, Berek, Emily, Daniel, Jocelyn in New York, David, Tomoka, and a few invented ones marked as such), each with a closeness curve and a few lines, plus 27 moments and a 12-beat caption story. It follows what the owner said up to late 2026; everything after is invented and matches the film's invented scenes (New York in 2027, Mei in 2031).
+- `src/web/scenes/blue-shoes/life.json` is Jason's life: 22 people (his parents, his two brothers, Eric, Momo, Calvin, Berek, Emily, Daniel, a friend in New York, David, Tomoka, and a few invented ones marked as such), each with a closeness curve and a few lines, plus 27 moments and a 12-beat caption story. It follows what the owner said up to late 2026; everything after is invented and matches the film's invented scenes (New York in 2027, Mei in 2031).
 - `npm run handlife` turns it into `public/lives/2002.json`: quarterly snapshots from the curves, how often people saw each other from closeness and city, counts for the Journal, and anonymous dots for the Map. Nothing is simulated.
 - Leaving the film opens it. Looks are matched by first name, so Jason is "you" here though the film is told from Eric.
 - Music: `late-night` on the couch and the night before; `club`, muffled, under the party and outside the bar.

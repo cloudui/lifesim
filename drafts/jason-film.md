@@ -138,7 +138,7 @@ MOMO: It's ok, Eric and I can split it.
 
 JASON: No no. You know, memories are important. We can split it. 
 
-> *Card: Ten people came. One of them was Daniel.*
+> *Card: Ten people came.*
 
 ## 4. Hang back
 
@@ -762,7 +762,7 @@ JASON: They look comfortable.
 
 > **End card.** *Eric and Jason met because of one pair of blue shoes.*
 
-> **Without Jason.** *Portraits fade one at a time:* Calvin (the roommate), tennis, Berek, Daniel, Jocelyn, and one video that should not exist.
+> **Without Jason.** *Portraits fade one at a time:* Calvin (the roommate), tennis, Berek, Daniel, a friend in New York, and one video that should not exist.
 
 ---
 

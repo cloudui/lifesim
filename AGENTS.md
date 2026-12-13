@@ -217,7 +217,7 @@ The owner's verdict on the opening story: better, but narration will not make an
 Blue Shoes was published for one friend to watch, on a site nobody else knows. Three things in it were accepted on that basis and should be looked at again before the link goes anywhere wider:
 
 - **Music.** The tracks in `public/music/` were found by the owner; at least one may not be free to publish. Replace them with cleared tracks, or point the scenes back at the made-up tunes.
-- **Real names.** The film, `life.json` and `drafts/jason-film.md` name real people, most of them friends who are in on it. One, Tomoka, is someone met once at a bar; rename her to "someone at the bar" first.
+- **Real names.** Since 2026-12-12 `life.json` uses first names only, and real people who are not named in the film have made-up names there; keep it that way. The film, `life.json` and `drafts/jason-film.md` name real people, most of them friends who are in on it. One, Tomoka, is someone met once at a bar; rename her to "someone at the bar" first.
 - **Removal.** To take it all down: delete `src/web/scenes/blue-shoes/`, `public/music/*.mp3`, `public/lives/2002.json` (and its line in `index.json`) and `drafts/jason-film.md`. The repository is public, so the files stay in its history unless that is rewritten.
 
 ### People and what-if (experiments)
