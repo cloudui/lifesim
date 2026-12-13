@@ -22,7 +22,7 @@ Big questions that came up while building, newest first. Each one says what was 
 
 3. **Which missing specifics first?** Reading the captions gave a list (in `docs/history.md`): reasons for moves, a place for couples, children and weddings, younger parents, real holidays. My order would be reasons for moves, then a place for couples, then children.
 
-4. **Naming a real friend.** The title screen can rename one friend. That friend may fade, fall out with you or die. *In the meantime:* nothing is softened.
+4. **Naming a real friend.** The title screen could rename one friend until 2026-12-12, when the field was removed. That friend may fade, fall out with you or die. *In the meantime:* nothing is softened.
 
 5. **Foreshadowing gives things away.** "You don't know it yet, but in 16 years you two will be together." It adds pull and removes surprise. Keep?
 
@@ -30,7 +30,7 @@ Big questions that came up while building, newest first. Each one says what was 
 
 ## From the page work (2026-11-12)
 
-1. **Renaming people.** One friend in the opening story can now be renamed on the title screen (the page swaps the name in the captions). Doing it everywhere, and for family, still means storing lines with name slots. Wait for the setup screen?
+1. **Renaming people.** One friend in the opening story could be renamed on the title screen until 2026-12-12; the field was never built out and was removed (the console's `--name` still works). Doing it everywhere, and for family, still means storing lines with name slots. Wait for the setup screen?
 
 2. **Opening credits.** The title screen now shows only the two or three leads of the story, not the whole cast. It still tells you who to watch for. Keep, or show nobody?
 

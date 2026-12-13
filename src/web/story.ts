@@ -17,8 +17,6 @@ export interface StoryPlayer {
   next(): void;
   prev(): void;
   resize(): void;
-  /** Show one friend under a name the viewer typed. An empty string undoes it. */
-  rename(name: string): void;
 }
 
 interface Particle { x: number; y: number; vx: number; vy: number; life: number; glyph?: string; color: string }
@@ -64,18 +62,8 @@ export function createStory(
   let shown = -1;
   let typed = -1;
   let particles: Particle[] = [];
-  let alias = '';
 
   const beats = (): StoryBeat[] => ctx.view().data.story.beats;
-  /** A typed name replaces the person the story is about. */
-  const sub = (s: string): string => {
-    if (!alias) return s;
-    const story = ctx.view().data.story;
-    const lead = story.leads[0];
-    if (!lead) return s;
-    const first = lead.name.split(' ')[0];
-    return s.split(lead.name).join(alias).replace(new RegExp(`\\b${first}\\b`, 'g'), alias);
-  };
 
   function resize(): void {
     const cw = root.clientWidth || window.innerWidth;
@@ -111,13 +99,13 @@ export function createStory(
     const end = b.scene === 'end';
     caption.className = `story-caption ${b.kind}${b.scene === 'fact' ? ' card' : ''}${end ? ' end' : ''}`;
     const plain = b.scene === 'fact' || b.scene === 'without' || b.scene === 'gap' || b.scene === 'early' || end;
-    titleEl.textContent = plain ? sub(b.title) : `${sub(b.title)} · age ${b.age}`;
+    titleEl.textContent = plain ? b.title : `${b.title} · age ${b.age}`;
     textEl.textContent = '';
     actions.hidden = true;
     hint.hidden = end;
   }
 
-  const fullText = () => sub(beats()[idx].text);
+  const fullText = () => beats()[idx].text;
   const typingDone = () => t * TYPE_RATE >= fullText().length;
 
   function next(): void {
@@ -554,9 +542,5 @@ export function createStory(
     next,
     prev,
     resize: () => { if (on_) resize(); },
-    rename(name: string) {
-      alias = name.trim().slice(0, 16);
-      if (on_) show(idx);
-    },
   };
 }

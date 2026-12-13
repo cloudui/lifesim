@@ -357,12 +357,6 @@ button.big:hover { filter: brightness(1.1); background: var(--accent); }
 .story-caption.end .story-text { max-width: 44ch; min-height: 0; }
 .story-caption.end .story-title { font-size: 30px; }
 .story-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 20px; }
-.title-friend { display: block; color: var(--text-2); font-size: 19px; margin: 0 0 16px; }
-.title-friend b { color: var(--text); font-weight: 400; }
-.title-friend input {
-  font: inherit; color: var(--text); background: rgb(255 255 255 / 0.06); border: 1px solid var(--panel-edge);
-  border-radius: 6px; padding: 3px 10px; width: 12ch; margin-left: 6px;
-}
 #skip-story { margin-left: 8px; }
 
 /* A film scene: dialogue and silence over one place. */

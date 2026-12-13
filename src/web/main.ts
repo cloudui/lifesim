@@ -511,8 +511,6 @@ function fillTitle(): void {
       return item;
     }),
   );
-  const friend = d.story.leads.find((l) => l.main);
-  $('title-friend').hidden = !friend;
   const written = scenesFor(d.seed, d.people);
   $('one-scene').hidden = !written.length;
   $('one-scene').textContent = `▶ Watch the film (${written.length} scenes, draft)`;
@@ -540,7 +538,6 @@ function fillTitle(): void {
       return b;
     }),
   );
-  if (friend) $('title-friend-name').textContent = friend.name.split(' ')[0];
   $('lives').replaceChildren(
     ...lives.map((l) => {
       const b = document.createElement('button');
@@ -818,7 +815,6 @@ async function main(): Promise<void> {
   $('start').addEventListener('click', () => beginStory());
   $('skip-story').addEventListener('click', () => showTitle(false));
   $('one-scene').addEventListener('click', () => beginFilm());
-  $<HTMLInputElement>('friend-name').addEventListener('input', (ev) => story.rename((ev.target as HTMLInputElement).value));
   $('lives-btn').addEventListener('click', () => showTitle($('title-screen').hidden));
   $('end-again').addEventListener('click', () => {
     setWeek(0);
@@ -890,7 +886,7 @@ async function main(): Promise<void> {
   });
 
   // Deep links skip the title screen: ?week=1100, ?play, ?person=<id|closest>, ?advance=2.5,
-  // ?story (the opening story; &beat=4 starts at that beat, &name=Sam renames the friend in it).
+  // ?story (the opening story; &beat=4 starts at that beat).
   const deep = ['week', 'play', 'person', 'advance', 'story', 'scene', 'without', 'film'].some((k) => query.has(k));
   await load(seed, !deep);
   // The pixel font changes the HUD's size once it arrives.
@@ -903,10 +899,6 @@ async function main(): Promise<void> {
   // ?without opens the Circle with the story's one person, and everyone they led to, taken out.
   if (query.has('without')) beginWithout();
   if (query.has('play')) setPlaying(true);
-  if (query.has('name')) {
-    $<HTMLInputElement>('friend-name').value = query.get('name')!;
-    story.rename(query.get('name')!);
-  }
   if (query.has('story')) beginStory(Number(query.get('beat') ?? 0) || 0);
   // ?scene plays the film written for this life; ?scene=3 starts at the third scene; &review shows file and line.
   // ?film=blue-shoes plays a film written from scratch; &scene and &review work the same way.

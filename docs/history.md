@@ -2,6 +2,10 @@
 
 What was added, when, and why, newest first. `AGENTS.md` describes the project as it is now; this file is the record of how it got there. Add an entry whenever a change alters how the simulation behaves or what the page shows. Commit ids are in brackets.
 
+## 2026-12-12: The name field is gone from the title screen
+
+"Know someone like Eric? Give them a name you know" was never built out, so the owner asked for it to go. The field, the `?name=` link and the caption swap behind them are removed from the page. The console story's `--name` stays.
+
 ## 2026-12-12: Names in Jason's life
 
 The owner may share the site, so Jason's life now uses first names only, and the real people in it who are not named in the film have made-up names. What happened and when is unchanged. The card after the barbecue scene is now just "Ten people came." The old names are still in the repository's history.

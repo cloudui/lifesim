@@ -36,7 +36,7 @@ npm run dev                           # open the page (Vite); add ?seed=5&tab=wa
                                       # ?seed=7&scene plays the film written for seed 7; ?scene=3 starts at scene 3; &review shows file and line
                                       # ?film=blue-shoes plays the film written from scratch; &scene=3 and &review work the same way
                                       # ?seed=7&without opens the Circle with the story's one person and everyone they led to taken out
-                                      # ?story&beat=4 opens the story at a beat; &name=Sam renames the person it is about
+                                      # ?story&beat=4 opens the story at a beat
 npm test
 npm run typecheck
 npm run build                         # static site in dist/
@@ -246,7 +246,7 @@ The page is one full-window game screen, not a page of cards. The current view f
 - **Top centre:** the view tabs (keys 1 to 5). **Top right:** "Lives" reopens the title screen.
 - **Bottom:** a dialogue box with the current moment's text (and, when it is about someone in the cast, their portrait, first name and role), and under it the timeline scrubber: a play button, the city band as the track, life events as diamonds, a lane for each person in the cast, a Cast button that hides the lanes, and a speed button (1×, 2×, 4×, 8×). Drag to scrub, space plays, arrows step a quarter.
 - **Lanes:** a lane shows when that person was in your life and how close: tall and coral for inner circle, gold for close, thin white for a friend, a blue hairline for an acquaintance, and a faint line when out of touch. White marks are the turns in their story; clicking one goes to that moment and opens their card. Clicking a name opens their card. With the lanes hidden the scrubber shows every highlight as a dot sized by score, as it used to. Lanes are on by default in windows at least 700 pixels tall, and the choice is remembered in the browser.
-- **Title screen** on load: the person, the one person the opening story is about (portrait, first name and role), a field to give them a name you know, Begin the story, Explore the whole life, and the other lives. Deep links (`?week=`, `?play`, `?person=`, `?advance=`, `?story`) skip it.
+- **Title screen** on load: the person, the one person the opening story is about (portrait, first name and role), Begin the story, Explore the whole life, and the other lives. Deep links (`?week=`, `?play`, `?person=`, `?advance=`, `?story`) skip it.
 - **The opening story** (`story.ts`) covers the whole window: one pixel scene per beat with a caption typed under it, pips along the top, and an Explore button. It moves on by itself after a reading pause; space, enter, a click or the right arrow goes sooner, the left arrow goes back, escape leaves. The playhead follows the story, so leaving lands on the same moment in the tabs. The last beat offers watch again, explore this life, or another life.
 - **End card** when playback reaches the end: people met, close friends, the one who mattered most, the luckiest meeting, then watch again, read the journal, or another life.
 
