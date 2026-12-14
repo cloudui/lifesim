@@ -13,7 +13,8 @@ function el(name: string, attrs: Record<string, string | number> = {}, text?: st
   return e;
 }
 
-const W = 420;
+/** Drawn at its real width on a phone, so the labels stay readable. */
+let W = 420;
 const H = 182;
 const LEFT = 10;
 const RIGHT = 62;
@@ -87,6 +88,7 @@ export function createPersonCard(root: HTMLElement, ctx: Ctx, seek: (week: numbe
     }
     const total = v.totalWeeks;
     const from = Math.max(0, person.met);
+    W = window.innerWidth <= 760 ? Math.min(420, Math.max(260, window.innerWidth - 50)) : 420;
     x = (w) => LEFT + (w / total) * (W - LEFT - RIGHT);
     invert = (px) => ((px - LEFT) / (W - LEFT - RIGHT)) * total;
     series = v.data.snapshots
@@ -103,7 +105,7 @@ export function createPersonCard(root: HTMLElement, ctx: Ctx, seek: (week: numbe
     // Decades along the bottom.
     for (let w = 0; w <= total; w += 520) {
       svg.append(el('line', { x1: x(w), x2: x(w), y1: TOP, y2: H - BOTTOM + 4, class: 'pc-grid' }));
-      svg.append(el('text', { x: x(w), y: H - 8, class: 'pc-tick', 'text-anchor': w === 0 ? 'start' : 'middle' }, `${ctx.yearOf(w)} · ${ctx.ageAt(w)}`));
+      svg.append(el('text', { x: x(w), y: H - 8, class: 'pc-tick', 'text-anchor': w === 0 ? 'start' : 'middle' }, W < 420 ? `${ctx.yearOf(w)}` : `${ctx.yearOf(w)} · ${ctx.ageAt(w)}`));
     }
 
     // Where each circle begins, as faint guides on both sides, named once on the left.

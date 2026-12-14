@@ -36,7 +36,7 @@ export function createStory(
     <div class="story-caption">
       <div class="story-title"></div>
       <div class="story-text"></div>
-      <div class="story-hint">space or click to go on · ← back</div>
+      <div class="story-hint">${window.matchMedia('(pointer: coarse)').matches ? 'tap to go on' : 'space or click to go on · ← back'}</div>
       <div class="story-actions" hidden>
         <button class="again" type="button">↺ Watch again</button>
         <button class="explore big" type="button">Explore this life ▶</button>

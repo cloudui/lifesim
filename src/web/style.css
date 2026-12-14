@@ -119,7 +119,6 @@ body[data-tab='journal'] .dialog, body[data-tab='people'] .dialog { display: non
 .dot.fight.past { fill: var(--tier-0); }
 .lane-name { fill: var(--text-2); font: 15px var(--font); cursor: pointer; }
 .lane-name:hover, .lane.open .lane-name { fill: var(--accent); }
-.lane-name.inside { paint-order: stroke; stroke: #0b0d16; stroke-width: 3px; font-size: 13px; }
 .lane-beat { fill: var(--text); stroke: #0b0d16; stroke-width: 1; cursor: pointer; }
 .lane-beat:hover { fill: var(--accent); }
 #timeline { min-width: 0; }
@@ -318,20 +317,6 @@ button.big:hover { filter: brightness(1.1); background: var(--accent); }
 .pc-key.them { border-top-color: var(--tier-0); }
 .pc-key.dotted { border-top: 2px dotted var(--text-3); }
 
-/* ------------------------------------------------------------- narrow screens */
-@media (max-width: 760px) {
-  #hud-top { grid-template-columns: 1fr auto; }
-  .tabs { grid-column: 1 / -1; grid-row: 2; justify-self: center; }
-  .tabs button { padding: 3px 9px; font-size: 18px; }
-  kbd { display: none; }
-  #hud-when { font-size: 22px; }
-  #hud-circle { font-size: 15px; }
-  .j-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .dialog { grid-template-columns: 1fr; gap: 2px; font-size: 18px; }
-  .bar { gap: 8px; }
-  #hud-circle span:last-child { display: none; }
-}
-
 /* ---------------------------------------------------------------- story */
 /* The opening story covers everything: one scene at a time with a caption under it. */
 .story { position: fixed; inset: 0; z-index: 30; background: var(--page); cursor: pointer; overflow: hidden; }
@@ -361,6 +346,7 @@ button.big:hover { filter: brightness(1.1); background: var(--accent); }
 
 /* A film scene: dialogue and silence over one place. */
 .film { position: fixed; inset: 0; z-index: 31; background: #04060c; cursor: pointer; overflow: hidden; }
+.film-pic { position: absolute; inset: 0; overflow: hidden; }
 .film .pixel-canvas { position: absolute; left: 0; top: 0; }
 .film-top { position: absolute; top: 10px; right: 16px; display: flex; gap: 8px; align-items: stretch; z-index: 2; }
 .film-skip { background: var(--panel); opacity: 0.55; }
@@ -378,7 +364,7 @@ button.big:hover { filter: brightness(1.1); background: var(--accent); }
 .film-box.you { flex-direction: row-reverse; }
 .film-box.you .film-words { text-align: right; }
 .film-face { width: 128px; height: 104px; overflow: hidden; flex: none; background: rgb(255 255 255 / 0.06); }
-.film-face canvas { display: block; }
+.film-face canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
 .film-words { flex: 1; min-width: 0; }
 .film-name { color: var(--accent); text-transform: uppercase; letter-spacing: 0.14em; font-size: 20px; }
 .film-line { font-size: clamp(28px, 2.6vw, 40px); line-height: 1.1; margin-top: 4px; min-height: 2.2em; text-wrap: pretty; }
@@ -454,3 +440,163 @@ button.big:hover { filter: brightness(1.1); background: var(--accent); }
 .film-gate[hidden] { display: none; }
 .film-gate button { margin-top: 18px; }
 .film-gate small { color: var(--text-3); font-size: 16px; }
+
+/* ------------------------------------------------------------- smaller screens */
+.touch { display: none; }
+@media (pointer: coarse) {
+  .touch { display: inline; }
+  .keys { display: none; }
+}
+
+/* Tablets and half-width windows: the tabs go under the name instead of squeezing it. */
+@media (min-width: 761px) and (max-width: 1100px) and (min-height: 481px) {
+  #hud-top { grid-template-columns: minmax(0, 1fr) auto; }
+  .tabs { grid-row: 2; grid-column: 1 / -1; justify-self: center; }
+}
+
+/* In a short window the circle needs the room the dialogue box takes. */
+@media (max-height: 800px) { body[data-tab='circle'] .dialog { display: none; } }
+
+/* Phones held upright, and narrow windows. */
+@media (max-width: 760px) {
+  .hud { padding-left: 12px; padding-right: 12px; }
+  #hud-top { grid-template-columns: minmax(0, 1fr); gap: 8px; padding-top: max(10px, env(safe-area-inset-top)); }
+  #hud-name { font-size: 17px; line-height: 1.4; padding-right: 80px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #hud-when { font-size: 21px; }
+  #hud-circle { font-size: 16px; gap: 0 10px; margin-top: 2px; }
+  .hud-who { justify-self: stretch; }
+  .hud-menu { position: absolute; right: 12px; top: max(8px, env(safe-area-inset-top)); }
+  .hud-menu button { font-size: 18px; padding: 3px 10px; }
+  .tabs { display: grid; grid-template-columns: repeat(5, auto); justify-content: stretch; }
+  .tabs button { padding: 8px 2px; font-size: 18px; letter-spacing: 0; justify-content: center; }
+  kbd { display: none; }
+
+  .dialog { grid-template: 'face when' auto 'face text' 1fr / auto minmax(0, 1fr); gap: 2px 12px; font-size: 19px; min-height: 92px; padding: 8px 12px; }
+  .dialog-when { grid-area: when; white-space: normal; }
+  .dialog-when small { display: inline; margin: 0 0 0 8px; }
+  .dialog-face { grid-area: face; align-self: center; margin: 0; }
+  .dialog-face[hidden] ~ .dialog-text, .dialog:has(.dialog-face[hidden]) .dialog-when { grid-column: 1 / -1; }
+  .dialog-text { grid-area: text; }
+
+  /* The circle needs the room; what happened when is in the other tabs. */
+  body[data-tab='circle'] .dialog { display: none; }
+  .end-actions { display: grid; }
+
+  /* The timeline gets the full width, with the buttons under it. */
+  .bar { grid-template-columns: auto minmax(0, 1fr) auto auto; gap: 6px 8px; padding: 8px; align-items: center; }
+  #timeline { grid-column: 1 / -1; grid-row: 1; }
+  #play { grid-column: 1; grid-row: 2; }
+  #lanes { grid-column: 3; grid-row: 2; margin: 0; height: 38px; padding: 0 14px; }
+  #speed { grid-column: 4; grid-row: 2; margin: 0; height: 38px; }
+
+  .journal, .people { padding-left: 12px; padding-right: 12px; }
+  .panel { padding: 12px; }
+  .p-title { font-size: 26px; }
+  .j-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .j-moments { position: static; }
+  .j-feed { max-height: none; }
+  .j-feed li { grid-template-columns: 62px minmax(0, 1fr); }
+  .j-feed .when { white-space: normal; }
+  /* 16px or more, or an iPhone zooms the page when the field is tapped. */
+  .p-search { width: 100%; }
+  .p-filters button { padding: 7px 11px; }
+  #person-card { left: 12px; right: 12px; width: auto; }
+  .pc-close { width: 38px; height: 38px; }
+
+  .overlay { padding: 10px; }
+  .overlay-card { padding: 20px 16px; max-height: calc(100dvh - 20px); }
+  .eyebrow { font-size: 16px; letter-spacing: 0.16em; }
+  .overlay h1 { font-size: 50px; margin: 2px 0 8px; }
+  #title-sub { font-size: 19px; margin-bottom: 16px; }
+  #title-cast { margin-bottom: 12px; }
+  button.big { font-size: 26px; padding: 10px 18px; }
+  .overlay-card > button { display: block; width: 100%; margin: 0 0 10px; min-height: 46px; }
+  #skip-story { margin-left: 0; }
+  .lives-pick { margin-top: 22px; }
+  #lives, #written-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #written-list { grid-template-columns: 1fr; margin-top: 8px; }
+  .life { padding: 8px 10px; }
+  #end-lines { font-size: 20px; margin-bottom: 16px; }
+
+  .story-skip { top: max(26px, calc(env(safe-area-inset-top) + 16px)); right: 12px; }
+  .story-pips { top: max(12px, env(safe-area-inset-top)); left: 12px; right: 12px; transform: none; gap: 3px; }
+  .story-pips i { flex: 1 1 24px; width: auto; }
+  .story-pips i.fact { flex: 0 1 8px; }
+  .story-caption { padding: 60px 20px max(22px, env(safe-area-inset-bottom)); }
+
+  .without-bar { width: calc(100vw - 24px); max-width: none; padding: 8px 10px; font-size: 17px; }
+}
+
+/* A film on an upright screen: the picture on top, the words under it, black around both. */
+@media (max-aspect-ratio: 4/5) {
+  .film-pic { inset: calc(52px + env(safe-area-inset-top)) 0 auto; height: min(60%, calc(100% - 290px)); }
+  .film-top { left: 12px; right: 12px; top: calc(8px + env(safe-area-inset-top)); }
+  .film-top .film-skip { margin-left: auto; }
+  .film-top button { opacity: 0.85; height: 36px; }
+  .film-box { top: calc(64px + env(safe-area-inset-top) + min(60%, calc(100% - 290px))); bottom: auto; width: min(880px, calc(100% - 24px)); }
+  .film-paused { top: 28%; }
+  .film-title { padding: 0 16px; }
+  .film-hint { top: auto; left: 12px; right: 12px; bottom: calc(40px + env(safe-area-inset-bottom)); text-align: center; }
+  .film-review { top: calc(56px + env(safe-area-inset-top)); left: 12px; right: 12px; }
+  .film-scrub { left: 12px; right: 12px; bottom: calc(6px + env(safe-area-inset-bottom)); gap: 2px; }
+}
+@media (max-aspect-ratio: 4/5) and (max-height: 640px) { .film-hint { display: none; } }
+@media (max-width: 760px), (max-height: 480px) {
+  .film-box { gap: 12px; padding: 10px 12px; }
+  .film-face { width: 96px; height: 78px; }
+  .film-name { font-size: 18px; }
+  .film-line { font-size: 25px; }
+  .film-title-text { font-size: 30px; letter-spacing: 0.08em; }
+  .film-end { gap: 14px; padding: 48px 16px 40px; }
+  .film-end-text { font-size: 25px; }
+  .film-end { padding-top: calc(52px + env(safe-area-inset-top)); }
+  .film:has(.film-end:not([hidden])) .film-hint { display: none; }
+  .film-without { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 8px; width: 100%; max-width: 440px; align-items: end; }
+  .film-card { min-width: 0; }
+  .film-card canvas { zoom: 0.75; }
+  .film-card.main { grid-column: 1 / -1; }
+  .film-card.thing { width: auto; min-width: 0; min-height: 0; height: 100%; padding: 8px 6px; justify-content: center; text-align: center; }
+  .film-card b { font-size: 18px; line-height: 1.1; }
+  .film-card small { font-size: 14px; line-height: 1.1; }
+  .film-without-line { font-size: 20px; }
+  .film-actions { flex-wrap: wrap; justify-content: center; }
+}
+
+/* Phones held sideways: everything on one line, and as little of it as will do. */
+@media (max-height: 480px) {
+  .hud { padding: 6px max(12px, env(safe-area-inset-right)) 6px max(12px, env(safe-area-inset-left)); }
+  #hud-name { display: none; }
+  #hud-when { font-size: 19px; }
+  #hud-circle { font-size: 15px; margin-top: 0; min-height: 0; }
+  .tabs button { font-size: 18px; padding: 4px 8px; }
+  kbd { display: none; }
+  .dialog { min-height: 0; padding: 6px 12px; font-size: 18px; }
+  .dialog-face { display: none; }
+  .bar { padding: 4px 8px; }
+  /* Under two hundred pixels are left for these two, so they get all of it. */
+  body[data-tab='map'] .dialog, body[data-tab='circle'] .dialog, .map-legend, .circle-legend { display: none; }
+  .without-bar { top: 46px; padding: 3px 10px; font-size: 16px; width: max-content; max-width: calc(100vw - 24px); }
+  .without-rows { margin-top: 0; }
+  .without-note { display: none; }
+  .film-without { grid-template-columns: repeat(6, minmax(0, 1fr)); max-width: 720px; }
+  .film-card.main { grid-column: auto; }
+  .film-card canvas { zoom: 0.5; }
+  .film-card.thing { padding: 4px 6px; }
+  .film-end { gap: 8px; padding-top: 50px; padding-bottom: 28px; justify-content: safe center; }
+  .film-without-line { font-size: 19px; max-width: none; }
+  .film-end-text { font-size: 22px; max-width: 70ch; }
+  .film-actions button.big { font-size: 22px; padding: 6px 14px; }
+  .overlay { padding: 8px; }
+  .overlay-card { padding: 14px 18px; max-height: calc(100dvh - 16px); }
+  .overlay h1 { font-size: 40px; margin: 0 0 4px; }
+  .story-caption { min-height: 0; padding: 40px max(20px, env(safe-area-inset-left)) 12px; }
+  .story-text { font-size: 23px; min-height: 2.3em; max-width: none; }
+  .story-hint { margin-top: 4px; }
+  .film-box { bottom: 26px; padding: 6px 10px; width: min(640px, 84vw); }
+  .film-face { width: 64px; height: 52px; }
+  .film-line { font-size: 22px; margin-top: 0; min-height: 1.1em; }
+  .film-hint { display: none; }
+  .film-top { right: max(12px, env(safe-area-inset-right)); }
+  .film-gate { gap: 6px; }
+  .film-gate button { margin-top: 8px; }
+}

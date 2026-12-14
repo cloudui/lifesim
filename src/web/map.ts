@@ -5,13 +5,12 @@
 import { drawGlyph, hash, unit } from './pixel';
 import type { Ctx, Scene } from './types';
 
-const W = 400;
-const H = 190;
-const CITIES = [
-  { x: 318, y: 98, r: 50 }, // New York, east
-  { x: 80, y: 108, r: 46 }, // San Francisco, west
-  { x: 204, y: 52, r: 38 }, // Chicago, middle
-];
+interface Layout { W: number; H: number; cities: { x: number; y: number; r: number }[] }
+/** New York in the east, San Francisco in the west, Chicago in the middle. */
+const WIDE: Layout = { W: 400, H: 190, cities: [{ x: 318, y: 98, r: 50 }, { x: 80, y: 108, r: 46 }, { x: 204, y: 52, r: 38 }] };
+/** The same three on an upright phone, stacked so that they are big enough to tap into. */
+const TALL: Layout = { W: 230, H: 228, cities: [{ x: 146, y: 162, r: 50 }, { x: 60, y: 48, r: 46 }, { x: 178, y: 46, r: 38 }] };
+let { W, H, cities: CITIES } = WIDE;
 const SQUASH = 0.68;
 const TRANSIT_WEEKS = 20;
 const TIER_COLORS = ['#4fa8ff', '#f2f6ff', '#ffd166', '#ff7b54'];
@@ -61,9 +60,17 @@ export function createMap(root: HTMLElement, ctx: Ctx): Scene {
 
   /** Fit the map between the HUD bars, at a whole-number scale when there is room for one. */
   function resize(): void {
+    const want = window.innerWidth <= 760 && window.innerHeight > window.innerWidth ? TALL : WIDE;
+    if (want.W !== W) {
+      ({ W, H, cities: CITIES } = want);
+      for (const c of [canvas, base]) { c.width = W; c.height = H; }
+      g.imageSmoothingEnabled = false;
+      paintBase();
+      buildLabels();
+    }
     const { top, bottom } = ctx.insets();
     const legendH = legend.offsetHeight + 10;
-    const availW = (root.clientWidth || window.innerWidth) - 32;
+    const availW = (root.clientWidth || window.innerWidth) - 24;
     const availH = (root.clientHeight || window.innerHeight) - top - bottom - legendH - 12;
     const fit = Math.max(0.5, Math.min(availW / W, availH / H));
     const scale = fit >= 5 ? Math.floor(fit) : Math.floor(fit * 4) / 4;
@@ -107,6 +114,14 @@ export function createMap(root: HTMLElement, ctx: Ctx): Scene {
         }
       }
     });
+  }
+
+  function buildLabels(): void {
+    const names = ctx.view().data.cities;
+    labels.innerHTML = CITIES.map(
+      (c, i) => `<div class="map-label" style="left:${(c.x / W) * 100}%;top:${((c.y + c.r * SQUASH + 10) / H) * 100}%"><b>${names[i] ?? ''}</b><span class="n"></span></div>`,
+    ).join('');
+    labelEls = [...labels.querySelectorAll<HTMLElement>('.map-label')];
   }
 
   function frame(dt: number): void {
@@ -234,11 +249,7 @@ export function createMap(root: HTMLElement, ctx: Ctx): Scene {
   return {
     reset() {
       paintBase();
-      const names = ctx.view().data.cities;
-      labels.innerHTML = CITIES.map(
-        (c, i) => `<div class="map-label" style="left:${(c.x / W) * 100}%;top:${((c.y + c.r * SQUASH + 10) / H) * 100}%"><b>${names[i] ?? ''}</b><span class="n"></span></div>`,
-      ).join('');
-      labelEls = [...labels.querySelectorAll<HTMLElement>('.map-label')];
+      buildLabels();
       resize();
     },
     seek() {},

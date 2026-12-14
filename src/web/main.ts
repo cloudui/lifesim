@@ -126,7 +126,7 @@ function personTip(id: number): string {
   return (
     `<b>${esc(p.name)}, ${yearOf(gone ? p.died! : week) - p.born}</b>` +
     `<span class="muted">${esc(role)} · ${esc(where)}</span>` +
-    `${esc(p.trait[0].toUpperCase() + p.trait.slice(1))}. Into ${esc(p.hobbies.join(', '))}.<br>${esc(howMet(id))}.` +
+    `${esc(p.trait[0].toUpperCase() + p.trait.slice(1))}. ${p.hobbies.length ? `Into ${esc(p.hobbies.join(', '))}.` : ''}<br>${esc(howMet(id))}.` +
     (p.kin ? '' : `<br>How well you fit: ${Math.round(p.compat * 100)} out of 100.`)
   );
 }
@@ -149,7 +149,7 @@ let tlDims: SVGElement[] = [];
 let tlDots: { node: SVGElement; week: number }[] = [];
 let tlLanes = new Map<number, SVGElement>();
 /** Whether the timeline shows a lane for each person in the cast. Remembered between visits. */
-let lanesOn = window.innerHeight >= 700;
+let lanesOn = window.innerWidth > 760 && window.innerHeight >= (window.innerWidth > 1100 ? 700 : 900);
 try {
   const saved = localStorage.getItem('lanes');
   if (saved !== null) lanesOn = saved === '1';
@@ -165,14 +165,14 @@ function buildTimeline(): void {
   const laneTop = 14;
   const total = view.totalWeeks;
   const cast = lanesOn ? view.data.arcs.cast.filter((id) => view.people.has(id) && view.arcs.has(id)) : [];
-  // With lanes, the names sit in a gutter on the left; on a narrow screen they sit on the lane itself.
+  // With lanes, the names sit in a gutter on the left: with who they are to you, or on a narrow screen without.
   const narrow = W <= 560;
-  const padL = pad + (cast.length && !narrow ? 196 : 0);
+  const padL = pad + (cast.length ? (narrow ? 78 : 196) : 0);
   // With lanes, the moments row keeps only life events; each person's moments are on their lane.
   const laneBottom = cast.length ? 26 : 36;
   const LH = 9;
-  const LG = narrow ? 14 : 5;
-  const castTop = laneBottom + (narrow ? 16 : 6);
+  const LG = 5;
+  const castTop = laneBottom + 6;
   const bottom = cast.length ? castTop + cast.length * (LH + LG) : laneBottom;
   const H = bottom + 14;
   tlScale = (w) => padL + (w / total) * (W - padL - pad);
@@ -307,9 +307,7 @@ function buildTimeline(): void {
       g.append(mark);
     }
 
-    const name = narrow
-      ? el('text', { x: pad + 2, y: y - 1, class: 'lane-name inside' }, first + role)
-      : el('text', { x: padL - 8, y: y + LH - 0.5, 'text-anchor': 'end', class: 'lane-name' }, first + role);
+    const name = el('text', { x: padL - 8, y: y + LH - 0.5, 'text-anchor': 'end', class: 'lane-name' }, narrow ? first : first + role);
     name.addEventListener('pointerdown', (ev) => {
       ev.stopPropagation();
       openPerson(id);
@@ -734,6 +732,8 @@ function loop(now: number): void {
 
 /** Keep the person card between the HUD bars. */
 function placeCard(): void {
+  // On a phone the tabs are lower down, and the "without them" bar goes under them.
+  $('without-bar').style.top = window.innerWidth <= 1100 && window.innerHeight > 480 ? `${hudTop.getBoundingClientRect().bottom}px` : '';
   const { top, bottom } = insets();
   const c = $('person-card');
   c.style.top = `${top}px`;

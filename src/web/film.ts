@@ -35,6 +35,10 @@ export interface FilmPlayer {
 
 /** Characters of dialogue typed per second. Slower than reading speed on purpose. */
 const TYPE_RATE = 24;
+/** The narrowest a set is drawn: the scenes place people up to about 110 pixels from the middle. */
+const SET_W = 290;
+/** Whether the words on screen should say tap or click. */
+const TOUCH = window.matchMedia('(pointer: coarse)').matches;
 
 type G = CanvasRenderingContext2D;
 interface Actor {
@@ -62,8 +66,10 @@ interface Person { id: number; name: string; look: Look; born: number; scale: nu
 
 export function createFilm(root: HTMLElement, ctx: Ctx, on: { done(): void; without(): void }): FilmPlayer {
   root.innerHTML = `
-    <canvas class="pixel-canvas"></canvas>
-    <div class="film-title"><div class="film-title-text"></div><div class="film-title-sub"></div></div>
+    <div class="film-pic">
+      <canvas class="pixel-canvas"></canvas>
+      <div class="film-title"><div class="film-title-text"></div><div class="film-title-sub"></div></div>
+    </div>
     <div class="film-top">
       <button class="film-pause" type="button" title="Pause or play (P)"></button>
       <button class="film-sound" type="button" title="Sound on or off (M)"></button>
@@ -72,8 +78,8 @@ export function createFilm(root: HTMLElement, ctx: Ctx, on: { done(): void; with
     </div>
     <div class="film-scrub-label"></div>
     <div class="film-scrub"></div>
-    <div class="film-hint">it plays by itself · space or click to go sooner · P to pause</div>
-    <div class="film-paused" hidden>paused<small>click or press P to carry on</small></div>
+    <div class="film-hint">${TOUCH ? 'it plays by itself · tap to go sooner' : 'it plays by itself · space or click to go sooner · P to pause'}</div>
+    <div class="film-paused" hidden>paused<small>${TOUCH ? 'tap' : 'click or press P'} to carry on</small></div>
     <div class="film-review" hidden></div>
     <div class="film-box" hidden>
       <div class="film-face"></div>
@@ -95,6 +101,7 @@ export function createFilm(root: HTMLElement, ctx: Ctx, on: { done(): void; with
         <button class="back" type="button">Back</button>
       </div>
     </div>`;
+  const pic = root.querySelector<HTMLElement>('.film-pic')!;
   const canvas = root.querySelector('canvas')!;
   const g = canvas.getContext('2d')!;
   const titleEl = root.querySelector<HTMLElement>('.film-title')!;
@@ -215,6 +222,12 @@ export function createFilm(root: HTMLElement, ctx: Ctx, on: { done(): void; with
 
   let W = 320;
   let H = 180;
+  /** How much of the set is in view, and from where. A set is never drawn narrower than SET_W; on a phone
+   *  only part of it fits, and the picture moves along it to keep the people in view. */
+  let V = 320;
+  let pan = 0;
+  let panReady = false;
+  let px = 2;
   let list: FilmScene[] = [];
   /** The cast of a film written from scratch, or null when the scenes are about the life on screen. */
   let film: Film | null = null;
@@ -267,16 +280,46 @@ export function createFilm(root: HTMLElement, ctx: Ctx, on: { done(): void; with
   const actorOf = (key: string): Actor | undefined => actors.find((a) => a.key === key);
 
   function resize(): void {
-    const cw = root.clientWidth || window.innerWidth;
-    const ch = root.clientHeight || window.innerHeight;
-    const scale = Math.max(2, Math.round(Math.min(ch / 170, cw / 300)));
-    W = Math.ceil(cw / scale);
+    const cw = pic.clientWidth || window.innerWidth;
+    const ch = pic.clientHeight || window.innerHeight;
+    // Upright screens get a picture of their own above the words (see .film-pic), closer in than the whole
+    // set, at a scale that is a whole number of the screen's own pixels.
+    const upright = root.clientHeight > root.clientWidth * 1.25;
+    const dpr = window.devicePixelRatio || 1;
+    const scale = upright ? Math.max(1, Math.floor(Math.min(cw / 150, ch / 170) * dpr) / dpr) : Math.max(2, Math.round(Math.min(ch / 170, cw / 300)));
+    px = scale;
+    V = Math.ceil(cw / scale);
+    W = Math.max(V, SET_W);
+    panReady = false;
     H = Math.ceil(ch / scale);
     canvas.width = W;
     canvas.height = H;
     canvas.style.width = `${W * scale}px`;
     canvas.style.height = `${H * scale}px`;
     g.imageSmoothingEnabled = false;
+  }
+
+  /** Move the picture along the set: everyone in it if they fit, otherwise whoever is speaking. */
+  function look(st: Stage, dt: number): void {
+    const max = W - V;
+    if (max <= 0) { pan = 0; canvas.style.transform = ''; return; }
+    const here = actors.filter((a) => a.mode !== 'away' && !a.leaving).map((a) => st.cx + (a.mode === 'walking' ? a.to : a.off));
+    let want = panReady ? null : st.cx;
+    if (here.length) {
+      const lo = Math.min(...here) - 14;
+      const hi = Math.max(...here) + 14;
+      const sp = speaking ? actorOf(speaking) : undefined;
+      if (hi - lo <= V) want = (lo + hi) / 2;
+      else if (sp && sp.mode !== 'away') want = Math.min(hi - V / 2, Math.max(lo + V / 2, st.cx + sp.off));
+      else if (!panReady) want = (lo + hi) / 2;
+    }
+    if (want !== null) {
+      const to = Math.min(max, Math.max(0, want - V / 2));
+      pan = panReady ? pan + (to - pan) * (1 - Math.exp(-dt * 2.4)) : to;
+    }
+    panReady = true;
+    const dpr = window.devicePixelRatio || 1;
+    canvas.style.transform = `translateX(${-Math.round(pan * px * dpr) / dpr}px)`;
   }
 
   const stage = (): Stage => stageOf(scene!.set, W, H);
@@ -438,8 +481,6 @@ export function createFilm(root: HTMLElement, ctx: Ctx, on: { done(): void; with
     const c = document.createElement('canvas');
     c.width = FACE_W;
     c.height = FACE_H;
-    c.style.width = `${FACE_W * 4}px`;
-    c.style.height = `${FACE_H * 4}px`;
     c.style.imageRendering = 'pixelated';
     return c;
   }
@@ -496,7 +537,8 @@ export function createFilm(root: HTMLElement, ctx: Ctx, on: { done(): void; with
     const sc = list[k];
     scrubLabel.textContent = `${k + 1}. ${sc.name}${film && sc.year ? ` · ${sc.year}` : ''}`;
     const box = root.getBoundingClientRect();
-    scrubLabel.style.left = `${Math.min(box.width - 140, Math.max(140, ev.clientX - box.left))}px`;
+    const half = scrubLabel.offsetWidth / 2 + 8;
+    scrubLabel.style.left = `${Math.min(box.width - half, Math.max(half, ev.clientX - box.left))}px`;
     scrubLabel.classList.add('on');
   }
   scrubEl.addEventListener('pointerdown', (ev) => { sound.unlock(); scrubEl.setPointerCapture(ev.pointerId); scrubTo(ev); labelAt(ev); });
@@ -731,8 +773,10 @@ export function createFilm(root: HTMLElement, ctx: Ctx, on: { done(): void; with
     return Math.round((a.mode === 'sitting' ? st.seatY - (15 + lift(st)) * s : st.standY - 22 * s) - (p.look.tall ?? 0) - hair);
   }
 
-  function draw(): void {
+  function draw(dt = 0): void {
     const st = stage();
+    look(st, dt);
+    const x0 = Math.round(pan);
     const env = { g, W, H, clock, time: scene!.time, props: scene!.props, city: cityNow() };
     drawBack(scene!.set, env, st);
     const late = standInFront(scene!.set);
@@ -804,15 +848,16 @@ export function createFilm(root: HTMLElement, ctx: Ctx, on: { done(): void; with
       g.fillRect(x - 1, top + 2 + bob, 3, 1);
     }
     // Dark at the edges, and in and out of black.
-    for (let k = 0; k < 18; k += 2) {
-      g.fillStyle = `rgba(4,6,12,${0.3 * (1 - k / 18)})`;
-      g.fillRect(k, 0, 2, H);
-      g.fillRect(W - k - 2, 0, 2, H);
+    const dim = V < W ? 8 : 18;
+    for (let k = 0; k < dim; k += 2) {
+      g.fillStyle = `rgba(4,6,12,${0.3 * (1 - k / dim)})`;
+      g.fillRect(x0 + k, 0, 2, H);
+      g.fillRect(x0 + V - k - 2, 0, 2, H);
     }
     if (insert) {
       const age = clock - insert.t0;
       if (age > insert.s) insert = null;
-      else drawInsert(g, insert.name, Math.round(W / 2 - INSERT_W / 2), 12, clock, Math.min(1, age * 3, (insert.s - age) * 2), insert.who ? { ...person(insert.who).look, glasses: undefined } : undefined);
+      else drawInsert(g, insert.name, Math.round(x0 + V / 2 - INSERT_W / 2), 12, clock, Math.min(1, age * 3, (insert.s - age) * 2), insert.who ? { ...person(insert.who).look, glasses: undefined } : undefined);
     }
     const v = Math.max(1 - shown, veil);
     if (v > 0) {
@@ -893,7 +938,7 @@ export function createFilm(root: HTMLElement, ctx: Ctx, on: { done(): void; with
         endActions.classList.toggle('on', t >= withoutTimes.last + 2.5);
       }
     }
-    draw();
+    draw(dt);
   }
 
   root.addEventListener('click', (ev) => {

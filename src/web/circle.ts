@@ -95,7 +95,10 @@ export function createCircle(root: HTMLElement, ctx: Ctx): Scene {
       const a = v.angle.get(first.id)!;
       g.fillStyle = ink3;
       g.textAlign = 'center';
-      g.fillText(`met ${v.data.startYear + yr}+`, cx + Math.cos(a) * (R + 22), cy + Math.sin(a) * (R + 16) + (Math.abs(Math.cos(a)) > 0.8 ? -8 : 4));
+      const label = `met ${v.data.startYear + yr}+`;
+      // Kept on the screen: on a phone the circle reaches almost to the edges.
+      const half = g.measureText(label).width / 2 + 6;
+      g.fillText(label, Math.min(Wc - half, Math.max(half, cx + Math.cos(a) * (R + 22))), cy + Math.sin(a) * (R + 16) + (Math.abs(Math.cos(a)) > 0.8 ? -8 : 4));
       g.beginPath();
       g.moveTo(cx + Math.cos(a) * (R - 4), cy + Math.sin(a) * (R - 4));
       g.lineTo(cx + Math.cos(a) * (R + 5), cy + Math.sin(a) * (R + 5));

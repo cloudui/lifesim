@@ -2,6 +2,17 @@
 
 What was added, when, and why, newest first. `AGENTS.md` describes the project as it is now; this file is the record of how it got there. Add an entry whenever a change alters how the simulation behaves or what the page shows. Commit ids are in brackets.
 
+## 2026-12-14: A layout for phones and small windows
+
+Asked for by the owner: the page did not look right at phone widths, the film and the start screen included. It had been designed for desktop only.
+
+- **The film:** on an upright screen the picture is now a band at the top with the dialogue under it. Before, the sides of the set were cut off and the box covered the people. A set is wider than a phone, so a camera follows whoever is speaking when not everyone fits. The "without" ending is a grid that fits the screen.
+- **Start screen:** full-width buttons, the other lives in two columns, "tap" in place of "space or click" on touch screens.
+- **The tabs:** the name, circles and tabs are stacked; the timeline takes the full width with its buttons under it, and starts without the Cast lanes. The Map stacks its three cities so they are about twice the size. The Circle gives up the dialogue box for room. The person card's chart is drawn at the width of the screen, so its labels can be read.
+- **Sideways phones, tablets and half-width windows** have their own smaller changes. Wide desktop windows look as they did.
+
+Checked in an emulated browser at several sizes, not on a real phone.
+
 ## 2026-12-14: A link for Blue Shoes
 
 The film could be opened with `?film=blue-shoes`, but the address changed to another life's as soon as the page loaded, so nobody would find the link. It now has a short link of its own, `/blue-shoes/`, and the address and tab title stay the film's while it plays.
