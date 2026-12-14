@@ -1,0 +1,22 @@
+<!doctype html>
+<!-- The lasting link to the film: <site>/blue-shoes/. It only forwards, so the link can stay the same if the page changes. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#04060c" />
+    <title>Blue Shoes</title>
+    <meta name="description" content="A film about Eric and Jason" />
+    <meta property="og:title" content="Blue Shoes" />
+    <meta property="og:description" content="A film about Eric and Jason" />
+    <script>
+      const query = new URLSearchParams(location.search);
+      query.set('film', 'blue-shoes');
+      // Resolved against the folder, so it works with or without index.html in the address.
+      location.replace(new URL(`../?${query}`, location.href));
+    </script>
+    <noscript><meta http-equiv="refresh" content="0; url=../?film=blue-shoes" /></noscript>
+    <style>body { background: #04060c; color: #f4f1de; font: 20px monospace; } a { color: inherit; }</style>
+  </head>
+  <body><a href="../?film=blue-shoes">Blue Shoes</a></body>
+</html>

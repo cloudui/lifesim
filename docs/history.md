@@ -2,6 +2,12 @@
 
 What was added, when, and why, newest first. `AGENTS.md` describes the project as it is now; this file is the record of how it got there. Add an entry whenever a change alters how the simulation behaves or what the page shows. Commit ids are in brackets.
 
+## 2026-12-14: A link for Blue Shoes
+
+The film could be opened with `?film=blue-shoes`, but the address changed to another life's as soon as the page loaded, so nobody would find the link. It now has a short link of its own, `/blue-shoes/`, and the address and tab title stay the film's while it plays.
+
+A film opened from a link used to start silent, because a browser plays no sound before a click. It now opens on its title with a Play button, and starts from there with its music. Starting from the title screen, or with `&review`, goes straight in as before.
+
 ## 2026-12-12: The name field is gone from the title screen
 
 "Know someone like Eric? Give them a name you know" was never built out, so the owner asked for it to go. The field, the `?name=` link and the caption swap behind them are removed from the page. The console story's `--name` stays.

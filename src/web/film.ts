@@ -79,6 +79,12 @@ export function createFilm(root: HTMLElement, ctx: Ctx, on: { done(): void; with
       <div class="film-face"></div>
       <div class="film-words"><div class="film-name"></div><div class="film-line"></div></div>
     </div>
+    <div class="film-gate" hidden>
+      <div class="film-title-text"></div>
+      <div class="film-title-sub"></div>
+      <button class="big" type="button">▶ Play</button>
+      <small>with sound</small>
+    </div>
     <div class="film-end" hidden>
       <div class="film-without-line"></div>
       <div class="film-without"></div>
@@ -121,6 +127,20 @@ export function createFilm(root: HTMLElement, ctx: Ctx, on: { done(): void; with
   const scrubLabel = root.querySelector<HTMLElement>('.film-scrub-label')!;
   showSound();
   soundBtn.addEventListener('click', () => { sound.unlock(); sound.setMuted(!sound.isMuted()); showSound(); });
+
+  // Opened from a link, the film waits for a click: until there is one the browser lets nothing make a sound.
+  const gateEl = root.querySelector<HTMLElement>('.film-gate')!;
+  /** The scene to start at once there has been a click, or null when the film is not waiting for one. */
+  let waiting: number | null = null;
+  function startWaiting(): void {
+    const from = waiting;
+    waiting = null;
+    gateEl.hidden = true;
+    if (from === null) return;
+    sound.unlock();
+    open(from);
+    keepAwake();
+  }
 
   // Pause: time stops for the script, the people and the sound; the picture stays.
   let paused = false;
@@ -175,7 +195,7 @@ export function createFilm(root: HTMLElement, ctx: Ctx, on: { done(): void; with
   let asking = false;
   function keepAwake(): void {
     if (!wake) return;
-    const want = on_ && !paused && document.visibilityState === 'visible';
+    const want = on_ && waiting === null && !paused && document.visibilityState === 'visible';
     if (want && (!lock || lock.released) && !asking) {
       asking = true;
       wake.request('screen')
@@ -802,7 +822,7 @@ export function createFilm(root: HTMLElement, ctx: Ctx, on: { done(): void; with
   }
 
   function frame(dt: number): void {
-    if (!on_ || !scene) return;
+    if (!on_ || waiting !== null || !scene) return;
     if (paused) { draw(); return; }
     t += dt;
     clock += dt;
@@ -878,6 +898,7 @@ export function createFilm(root: HTMLElement, ctx: Ctx, on: { done(): void; with
 
   root.addEventListener('click', (ev) => {
     sound.unlock();
+    if (waiting !== null) { startWaiting(); return; }
     if ((ev.target as HTMLElement).closest('button, .film-scrub')) return;
     if (paused) { setPaused(false); return; }
     next();
@@ -910,20 +931,26 @@ export function createFilm(root: HTMLElement, ctx: Ctx, on: { done(): void; with
       review = rev;
       on_ = true;
       setPaused(false);
+      const first = Math.min(scenes.length - 1, Math.max(0, from));
+      // Started from a button there has already been a click. Reviewing goes straight in.
+      waiting = rev || navigator.userActivation?.hasBeenActive ? null : first;
+      gateEl.hidden = waiting === null;
+      gateEl.querySelector('.film-title-text')!.textContent = cast?.title ?? scenes[first].name;
+      gateEl.querySelector('.film-title-sub')!.textContent = cast?.about ?? '';
       keepAwake();
       root.hidden = false;
       titleEl.classList.remove('on');
       buildScrub();
-      open(Math.min(scenes.length - 1, Math.max(0, from)));
+      if (waiting === null) open(first);
     },
-    stop() { setPaused(false); sound.quiet(); on_ = false; keepAwake(); root.hidden = true; },
+    stop() { waiting = null; setPaused(false); sound.quiet(); on_ = false; keepAwake(); root.hidden = true; },
     frame,
-    next() { sound.unlock(); if (paused) setPaused(false); else next(); },
-    togglePause() { sound.unlock(); setPaused(!paused); },
+    next() { sound.unlock(); if (waiting !== null) startWaiting(); else if (paused) setPaused(false); else next(); },
+    togglePause() { sound.unlock(); if (waiting !== null) startWaiting(); else setPaused(!paused); },
     toggleFullscreen: toggleFull,
     toggleSound() { sound.unlock(); sound.setMuted(!sound.isMuted()); showSound(); },
     jump(lines, scenes) {
-      if (!on_ || !scene) return;
+      if (!on_ || waiting !== null || !scene) return;
       if (scenes) { seek(si + scenes, 0); return; }
       // By line: to the nearest step where something is said or shown. A walk, a pause or a sign over a head
       // moves on by itself, so stopping on one would only play it again.

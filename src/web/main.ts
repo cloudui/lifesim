@@ -617,7 +617,12 @@ let filmLife = 0;
 function afterFilm(): void {
   const life = filmLife;
   filmLife = 0;
-  if (!life || !lives.some((l) => l.seed === life)) { showTitle(true); return; }
+  if (!life || !lives.some((l) => l.seed === life)) {
+    history.replaceState(null, '', `?seed=${view.data.seed}&tab=${tab}`);
+    document.title = `${view.data.ego.name} · Life Connections`;
+    showTitle(true);
+    return;
+  }
   void load(life, false).then(() => {
     $('title-screen').hidden = true;
     setTab('people');
@@ -642,6 +647,9 @@ function beginWritten(id: string, from = 0, review = false): void {
   $('title-screen').hidden = true;
   $('end-screen').hidden = true;
   filmLife = f.life;
+  // The film's own address while it plays, so copying the address bar or reloading gets the film.
+  history.replaceState(null, '', `?film=${f.id}${from > 0 ? `&scene=${from + 1}` : ''}${review ? '&review' : ''}`);
+  document.title = f.title;
   film.start(f.scenes, from, review, f);
 }
 function beginStory(beat = 0): void {
